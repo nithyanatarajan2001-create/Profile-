@@ -1,0 +1,596 @@
+Nice — here’s a single-file, professional single-page website for NPT — Organic Food Items that includes:
+
+HTML + CSS + JS (vanilla + jQuery)
+
+Bootstrap 5 for responsive layout
+
+AOS for scroll animations
+
+Product listing (cards) with Add-to-Cart functionality (localStorage)
+
+Quick Order modal that submits to Web3Forms (uses your access_key) and sends selected product(s) + customer details
+
+Clean, modern styling and responsive behavior
+
+Placeholder high-quality images (Unsplash) — swap these with Google image URLs if you prefer
+
+
+Copy the entire file below into a file named index.html and open it in a browser.
+
+
+---
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NPT — Organic Food Items</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- AOS -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+
+  <!-- Google Font (optional) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --brand:#2f8f31;
+      --muted:#6c757d;
+      --card-radius:12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: #f6f9f6;
+      color: #222;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: linear-gradient(90deg, rgba(47,143,49,1), rgba(26,105,28,1));
+    }
+    .navbar-brand { font-weight:700; color: #fff !important; letter-spacing: 0.4px; }
+    .nav-link { color: rgba(255,255,255,.95) !important; font-weight:600; }
+
+    /* Hero */
+    header.hero {
+      background-image: url('https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=1800&auto=format&fit=crop&ixlib=rb-4.0.3&s=2d69e37f5bceb33b5b5a8d3b2088767a');
+      background-position: center;
+      background-size: cover;
+      min-height: 68vh;
+      display:flex;
+      align-items:center;
+      color: white;
+      text-shadow: 0 6px 20px rgba(0,0,0,0.35);
+      position: relative;
+    }
+    header.hero::after{
+      content:"";
+      position:absolute; inset:0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.18), rgba(0,0,0,0.45));
+      z-index:0;
+    }
+    .hero-content{ position:relative; z-index:1; }
+
+    /* Sections */
+    .section-title { font-size:1.6rem; font-weight:700; color:var(--brand); margin-bottom:1rem; }
+    .lead-muted { color:var(--muted); }
+
+    /* Cards */
+    .product-card{
+      border-radius: var(--card-radius);
+      overflow:hidden;
+      transition: transform .22s ease, box-shadow .22s ease;
+      background: #fff;
+      box-shadow: 0 6px 20px rgba(18,18,18,0.06);
+      height:100%;
+      display:flex;
+      flex-direction:column;
+    }
+    .product-card:hover{ transform: translateY(-8px); box-shadow: 0 14px 40px rgba(18,18,18,0.12); }
+    .product-img{ height:190px; object-fit:cover; width:100%; display:block; }
+
+    /* Cart bar */
+    .cart-bar {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 1050;
+      width: 340px;
+      max-width: calc(100% - 40px);
+    }
+    .cart-floating {
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(18,18,18,0.12);
+      overflow: hidden;
+    }
+
+    /* Footer */
+    footer { background:#0f5a1a; color:white; padding: 28px 0; margin-top: 48px; }
+
+    /* Small tweaks */
+    .badge-brand { background: rgba(47,143,49,0.12); color:var(--brand); font-weight:700; }
+    .btn-brand { background:var(--brand); border: none; color:white; }
+    .btn-ghost { border:1px solid #e6e6e6; background:white; }
+    @media (max-width: 576px){
+      .product-img { height:140px; }
+      .cart-bar{ width: 95%; left: 50%; transform: translateX(-50%); right:auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark py-3 shadow-sm">
+    <div class="container">
+      <a class="navbar-brand" href="#">NPT Organic</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navmenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navmenu">
+        <ul class="navbar-nav ms-auto gap-2">
+          <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#products">Products</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header id="home" class="hero">
+    <div class="container hero-content text-center py-5">
+      <h1 class="display-5 fw-bold" data-aos="fade-up">Fresh • Natural • Organic</h1>
+      <p class="lead lead-muted mb-4" data-aos="fade-up" data-aos-delay="80">NPT — premium organic groceries, sourced ethically and delivered fresh to your door.</p>
+      <div data-aos="fade-up" data-aos-delay="160">
+        <a href="#products" class="btn btn-light btn-lg me-2">Shop Products</a>
+        <a href="#about" class="btn btn-outline-light btn-lg">Learn More</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ABOUT -->
+  <section id="about" class="py-5">
+    <div class="container">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-6" data-aos="fade-right">
+          <h2 class="section-title">About NPT Organic</h2>
+          <p class="lead-muted">At NPT we believe in clean food — no harmful chemicals, full traceability and support for small farmers. Our range includes grains, spices, pulses, cold-pressed oils, and curated organic snacks.</p>
+          <ul class="mt-3">
+            <li><strong>Farm-sourced:</strong> Direct relationships with certified organic farms.</li>
+            <li><strong>Sustainability:</strong> Eco packaging options and minimal processing.</li>
+            <li><strong>Quality Guarantee:</strong> Freshness and purity or your money back.</li>
+          </ul>
+          <a href="#contact" class="btn btn-brand mt-3">Contact Sales</a>
+        </div>
+        <div class="col-lg-6" data-aos="fade-left">
+          <div class="ratio ratio-16x9 rounded" style="overflow:hidden;">
+            <img alt="Organic farm" src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=13b7f6a0c9cd6d64a4b8a97f7d2da9f4" class="img-fluid object-fit-cover" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section id="products" class="py-5 bg-light">
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="section-title mb-0">Featured Products</h3>
+        <div>
+          <span class="badge badge-brand px-3 py-2">Free shipping over ₹1500</span>
+        </div>
+      </div>
+
+      <div class="row g-4" id="product-list">
+        <!-- Product cards inserted by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT / ORDER FORM -->
+  <section id="contact" class="py-5">
+    <div class="container">
+      <h3 class="section-title text-center" data-aos="fade-up">Place an Order / Contact Us</h3>
+
+      <div class="row justify-content-center mt-4">
+        <div class="col-lg-8" data-aos="fade-up" data-aos-delay="80">
+          <!-- The main contact form (submits general messages) -->
+          <form id="contactForm" action="https://api.web3forms.com/submit" method="POST" class="p-4 bg-white rounded shadow-sm">
+            <!-- web3forms access key (use your key) -->
+            <input type="hidden" name="access_key" value="643ec749-47bf-467b-94b1-6dc98a0ac9f0">
+            <input type="hidden" name="subject" value="NPT Website Inquiry / Order">
+            <input type="hidden" name="honeypot" value="">
+            <input type="hidden" name="redirect" value="">
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Full name</label>
+                <input name="name" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Email</label>
+                <input name="email" type="email" class="form-control" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Phone</label>
+                <input name="phone" class="form-control" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">City / Address</label>
+                <input name="address" class="form-control" required>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Message / Order details</label>
+                <textarea name="message" class="form-control" rows="4" placeholder="Tell us which products and quantities you want, or ask a question."></textarea>
+              </div>
+
+              <div class="col-12 d-flex gap-2">
+                <button class="btn btn-brand" type="submit">Send Inquiry / Place Order</button>
+                <button class="btn btn-ghost" type="button" id="clearCartBtn">Clear Cart</button>
+                <div class="ms-auto align-self-center text-muted small">Or use the quick cart on the bottom-right to checkout</div>
+              </div>
+
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Floating Cart / Checkout Panel -->
+  <div class="cart-bar" id="cartBar" aria-hidden="false">
+    <div class="cart-floating bg-white p-3 rounded-3" data-aos="zoom-in" data-aos-delay="120">
+      <div class="d-flex align-items-center mb-2">
+        <strong class="me-auto">Your Cart</strong>
+        <span id="cartCount" class="badge bg-success rounded-pill">0</span>
+      </div>
+
+      <div id="cartItems" style="max-height:260px; overflow:auto;"></div>
+
+      <div class="mt-3 d-flex gap-2">
+        <button class="btn btn-outline-secondary w-100" id="viewCartBtn">View Cart</button>
+        <button class="btn btn-brand w-100" id="checkoutBtn">Checkout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Modal (prepares a web3forms order submission) -->
+  <div class="modal fade" id="orderModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-3">
+        <div class="modal-header">
+          <h5 class="modal-title">Checkout — Place Order</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="orderForm" action="https://api.web3forms.com/submit" method="POST">
+          <div class="modal-body">
+            <input type="hidden" name="access_key" value="643ec749-47bf-467b-94b1-6dc98a0ac9f0">
+            <input type="hidden" name="subject" value="NPT Order">
+            <input type="hidden" name="order_details" id="order_details">
+
+            <div class="mb-3">
+              <label class="form-label">Full name</label>
+              <input name="name" id="order_name" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              <input name="email" id="order_email" type="email" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Phone</label>
+              <input name="phone" id="order_phone" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Delivery address</label>
+              <input name="address" id="order_address" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Additional notes</label>
+              <textarea name="message" id="order_message" class="form-control" rows="3" placeholder="Any delivery instructions?"></textarea>
+            </div>
+
+            <div class="alert alert-light small" id="orderSummary"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-brand">Place Order</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="mt-5">
+    <div class="container text-center">
+      <div class="row">
+        <div class="col-md-6 text-md-start">
+          <h5 class="mb-2">NPT Organic</h5>
+          <p class="small mb-1">Certified organic groceries • Ethically sourced • Fresh delivery</p>
+          <p class="small mb-0">Phone: +91 98765 43210 • Email: sales@nptorganic.example</p>
+        </div>
+        <div class="col-md-6 text-md-end mt-3 mt-md-0">
+          <small>© <span id="year"></span> NPT Organic. All rights reserved.</small>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPTS -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+
+  <script>
+    AOS.init({ once:true });
+
+    // Sample products (you can replace image URLs with Google image URLs if you prefer)
+    const PRODUCTS = [
+      { id: 'org001', title: 'Organic Brown Rice - 1kg', price: 180, img: 'https://images.unsplash.com/photo-1584270354949-57f16c95b287?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=6f59dcb3e8c7e2b1f3fa08a8b3f14a2c' },
+      { id: 'org002', title: 'Cold-Pressed Sesame Oil - 500ml', price: 420, img: 'https://images.unsplash.com/photo-1517705008121-3f9a60a6f6d3?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=0fef7f6d77b9bb2271c3da3c2f9c7c07' },
+      { id: 'org003', title: 'Organic Turmeric Powder - 250g', price: 150, img: 'https://images.unsplash.com/photo-1542444459-db2f053a5bcc?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=b7c7b6f1c8f2dc3f9052a8b2077c1e5a' },
+      { id: 'org004', title: 'Millet Flour - 1kg', price: 160, img: 'https://images.unsplash.com/photo-1593557131354-9ca4f8b568c9?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=b20f2af10d41f6f8f2b8eab08f7faba9' },
+      { id: 'org005', title: 'Assorted Organic Nuts - 500g', price: 550, img: 'https://images.unsplash.com/photo-1514996937319-344454492b37?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=3b3e3d4c2e3a0c2bb0f8d5d5c1a2b00e' }
+    ];
+
+    // Utils: cart stored in localStorage under 'npt_cart'
+    function getCart(){ return JSON.parse(localStorage.getItem('npt_cart') || '[]'); }
+    function saveCart(cart){ localStorage.setItem('npt_cart', JSON.stringify(cart)); updateCartUI(); }
+
+    // Render products
+    function renderProducts(){
+      const container = $('#product-list');
+      container.empty();
+      PRODUCTS.forEach(p => {
+        const col = $(`
+          <div class="col-sm-6 col-md-4">
+            <div class="product-card p-3 h-100 d-flex flex-column">
+              <img class="product-img rounded mb-3" src="${p.img}" alt="${escapeHtml(p.title)}">
+              <div class="mb-3">
+                <h5 class="mb-1">${escapeHtml(p.title)}</h5>
+                <div class="small text-muted">₹ ${p.price.toFixed(0)}</div>
+              </div>
+              <div class="mt-auto d-flex gap-2">
+                <button class="btn btn-outline-secondary w-100 viewBtn" data-id="${p.id}">View</button>
+                <button class="btn btn-brand w-100 addBtn" data-id="${p.id}">Add to Cart</button>
+              </div>
+            </div>
+          </div>
+        `);
+        container.append(col);
+      });
+    }
+
+    // Update cart UI
+    function updateCartUI(){
+      const cart = getCart();
+      $('#cartCount').text(cart.reduce((s,i)=> s + i.qty,0));
+      const items = $('#cartItems').empty();
+      if(cart.length === 0){
+        items.append('<div class="text-muted small">Your cart is empty. Add products to begin.</div>');
+        return;
+      }
+      cart.forEach(item => {
+        const prod = PRODUCTS.find(p => p.id === item.id);
+        const row = $(`
+          <div class="d-flex align-items-center py-2 border-bottom">
+            <img src="${prod.img}" style="width:54px;height:45px;object-fit:cover;border-radius:8px" class="me-2" />
+            <div class="flex-grow-1 small">
+              <div class="fw-semibold">${escapeHtml(prod.title)}</div>
+              <div class="text-muted">₹ ${prod.price} × ${item.qty} = ₹ ${prod.price * item.qty}</div>
+            </div>
+            <div class="ms-2 d-flex gap-1">
+              <button class="btn btn-sm btn-outline-secondary decBtn" data-id="${item.id}">−</button>
+              <button class="btn btn-sm btn-outline-secondary incBtn" data-id="${item.id}">+</button>
+              <button class="btn btn-sm btn-danger removeBtn" data-id="${item.id}">✕</button>
+            </div>
+          </div>
+        `);
+        items.append(row);
+      });
+    }
+
+    // Add to cart
+    function addToCart(id, qty=1){
+      const cart = getCart();
+      const idx = cart.findIndex(i=> i.id === id);
+      if(idx === -1) cart.push({ id, qty });
+      else cart[idx].qty += qty;
+      saveCart(cart);
+    }
+
+    // Remove from cart
+    function removeFromCart(id){
+      const cart = getCart().filter(i=> i.id !== id);
+      saveCart(cart);
+    }
+
+    // Change qty
+    function changeQty(id, delta){
+      const cart = getCart();
+      const idx = cart.findIndex(i=> i.id === id);
+      if(idx === -1) return;
+      cart[idx].qty += delta;
+      if(cart[idx].qty <= 0) cart.splice(idx,1);
+      saveCart(cart);
+    }
+
+    // Quick helpers
+    function escapeHtml(s){ return String(s).replace(/[&<>"'`]/g, c=> ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;", '`':'&#96;'})[c]); }
+
+    // Checkout flow: open modal prefilled
+    function openCheckout(){
+      const cart = getCart();
+      if(!cart.length){ alert('Cart is empty. Add products to place an order.'); return; }
+
+      // Build summary and details
+      let total = 0;
+      const lines = cart.map(item=>{
+        const prod = PRODUCTS.find(p => p.id === item.id);
+        const line = `${prod.title} — ${item.qty} × ₹${prod.price} = ₹${prod.price * item.qty}`;
+        total += prod.price * item.qty;
+        return line;
+      });
+
+      $('#order_details').val(lines.join('\\n') + '\\nTotal: ₹' + total);
+      $('#orderSummary').text(lines.join('\\n') + '\\n\\nTotal: ₹' + total);
+
+      // If user basic info previously stored, fill it
+      const last = JSON.parse(localStorage.getItem('npt_last_order') || '{}');
+      $('#order_name').val(last.name || '');
+      $('#order_email').val(last.email || '');
+      $('#order_phone').val(last.phone || '');
+      $('#order_address').val(last.address || '');
+      $('#order_message').val('');
+
+      const modal = new bootstrap.Modal(document.getElementById('orderModal'));
+      modal.show();
+    }
+
+    // Document ready
+    $(function(){
+      $('#year').text(new Date().getFullYear());
+
+      renderProducts();
+      updateCartUI();
+
+      // Event: Add to cart
+      $(document).on('click', '.addBtn', function(){
+        const id = $(this).data('id');
+        addToCart(id,1);
+        // simple toast feedback
+        $(this).text('Added').prop('disabled',true);
+        setTimeout(()=> { $(this).text('Add to Cart').prop('disabled',false); }, 900);
+      });
+
+      // Event: View button shows quick details
+      $(document).on('click', '.viewBtn', function(){
+        const id = $(this).data('id');
+        const p = PRODUCTS.find(x=>x.id===id);
+        const html = `
+          <div class="d-flex gap-3">
+            <img src="${p.img}" style="width:120px; height:80px; object-fit:cover; border-radius:8px" />
+            <div>
+              <div class="fw-semibold">${escapeHtml(p.title)}</div>
+              <div class="small text-muted">₹ ${p.price}</div>
+              <div class="mt-2"><button class="btn btn-brand btn-sm addHere" data-id="${p.id}">Add to Cart</button></div>
+            </div>
+          </div>
+        `;
+        // simple modal using bootstrap's modal
+        const tmp = $('<div>').html(html);
+        const modalHtml = `
+          <div class="modal fade" id="tmpViewModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title">${escapeHtml(p.title)}</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">${tmp.html()}</div>
+                <div class="modal-footer">
+                  <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                  <button class="btn btn-brand addHere" data-id="${p.id}">Add to Cart</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        $('body').append(modalHtml);
+        const m = new bootstrap.Modal($('#tmpViewModal'));
+        m.show();
+        $('#tmpViewModal').on('hidden.bs.modal', function(){ $(this).remove(); });
+      });
+
+      // Delegate add from modal
+      $(document).on('click', '.addHere', function(){
+        const id = $(this).data('id');
+        addToCart(id,1);
+        // close any open tmp modal
+        $('#tmpViewModal').modal('hide');
+      });
+
+      // Cart inc/dec/remove
+      $(document).on('click', '.incBtn', function(){ changeQty($(this).data('id'), 1); });
+      $(document).on('click', '.decBtn', function(){ changeQty($(this).data('id'), -1); });
+      $(document).on('click', '.removeBtn', function(){ removeFromCart($(this).data('id')); });
+
+      // Checkout button
+      $('#checkoutBtn').on('click', openCheckout);
+      $('#viewCartBtn').on('click', function(){
+        $('html,body').animate({ scrollTop: $('#contact').offset().top - 80 }, 600);
+      });
+
+      // Clear Cart button
+      $('#clearCartBtn').on('click', function(){
+        if(confirm('Clear your cart?')){ localStorage.removeItem('npt_cart'); updateCartUI(); }
+      });
+
+      // Order form submit: store contact info for convenience
+      $('#orderForm').on('submit', function(){
+        const data = {
+          name: $('#order_name').val(),
+          email: $('#order_email').val(),
+          phone: $('#order_phone').val(),
+          address: $('#order_address').val()
+        };
+        localStorage.setItem('npt_last_order', JSON.stringify(data));
+        // let the web3forms handle submission (redirect or show response)
+        // Optionally you can add UI feedback here.
+      });
+
+      // Contact form submit: optionally attach cart contents to message
+      $('#contactForm').on('submit', function(e){
+        // If user wants the cart included, prefill message with cart
+        const cart = getCart();
+        if(cart.length){
+          const lines = cart.map(it=>{
+            const p = PRODUCTS.find(x=>x.id===it.id);
+            return `${p.title} × ${it.qty} = ₹${p.price * it.qty}`;
+          });
+          const details = '\\nOrder details:\\n' + lines.join('\\n') + '\\nTotal: ₹' + cart.reduce((s,i)=> s + (PRODUCTS.find(p=>p.id===i.id).price * i.qty), 0);
+          // append to message field's current value
+          const msg = $('textarea[name=message]').val() || '';
+          $('textarea[name=message]').val(msg + details);
+        }
+        // allow normal POST to web3forms
+      });
+
+      // Make cart update reactive when localStorage changes (e.g. multiple tabs)
+      window.addEventListener('storage', function(e){
+        if(e.key === 'npt_cart') updateCartUI();
+      });
+    });
+
+  </script>
+</body>
+</html>
+
+
+---
+
+Notes & next steps
+
+Images: I used Unsplash images (high quality). If you want exact Google Image URLs, replace the img fields in the PRODUCTS array with the Google URL(s) you want. (If you want, paste the image links and I’ll swap them in.)
+
+Web3Forms keys: I used the access_key you posted earlier: 643ec749-47bf-467b-94b1-6dc98a0ac9f0. If you want the other key (bf614fe7-...) used instead, tell me which form(s) to switch and I’ll update the code.
+
+Payment & Orders: This example sends orders to Web3Forms (email/webhook). For paid checkout (cards/UPI), we’d integrate a payment gateway (Razorpay/Stripe) — tell me which one and I’ll add it.
+
+Customization: Want a product gallery, subscription options, search, filters, or an admin dashboard? I can add any of those.
+
+
+Want me to replace the sample images with Google image URLs you give, or integrate Razorpay for instant payments? Which one — I’ll update the file.
+  
